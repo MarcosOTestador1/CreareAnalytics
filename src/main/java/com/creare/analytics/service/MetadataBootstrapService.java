@@ -6,8 +6,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import com.creare.analytics.schema.SchemaBuilderService;
+import com.creare.analytics.integration.oracle.OracleQueryResponseDTO;
+import com.creare.analytics.schema.DatabaseSchemaDTO;
+import com.creare.analytics.schema.RelationshipBuilderService;
+import com.creare.analytics.schema.TableRelationshipDTO;
 
-//@Service
+import java.util.List;
+
+@Service
 @RequiredArgsConstructor
 @Slf4j
 @ConditionalOnProperty(
@@ -17,17 +24,42 @@ public class MetadataBootstrapService {
 
     private final SchemaCacheService schemaCacheService;
 
+    private final RelationshipBuilderService relationshipBuilderService;
+
     private final MetadataQueryService metadataQueryService;
-
+    
+    private final SchemaBuilderService schemaBuilderService;
     @PostConstruct
-    public void loadMetadata() {
+public void loadMetadata() {
 
-        log.info(
-                "MetadataBootstrapService inicializado");
+    log.info(
+            "Iniciando carregamento do catálogo Oracle");
 
-        log.info(
-                "Carregamento do catálogo Oracle será implementado na V1.3.2");
+    OracleQueryResponseDTO columnsResponse =
+        metadataQueryService.loadColumns(
+                "AERO");
 
-    }
+DatabaseSchemaDTO schema =
+        schemaBuilderService.build(
+                columnsResponse);
+
+OracleQueryResponseDTO relationshipsResponse =
+        metadataQueryService.loadRelationships(
+                "AERO");
+
+List<TableRelationshipDTO> relationships =
+        relationshipBuilderService.build(
+                relationshipsResponse);
+
+schema.setRelationships(
+        relationships);
+
+schemaCacheService.updateSchema(
+        schema);
+
+    log.info(
+            "Catálogo Oracle carregado com sucesso");
+
+}
 
 }

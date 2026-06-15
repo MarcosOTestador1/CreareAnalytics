@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
-//@Service
+@Service
 @RequiredArgsConstructor
 @ConditionalOnProperty(
         name = "oracle.enabled",
@@ -33,24 +33,32 @@ public class MetadataQueryService {
     }
 
     public OracleQueryResponseDTO loadRelationships(
-            String owner) {
+        String owner) {
 
-        String sql =
-                """
-                SELECT
-                    ac.CONSTRAINT_NAME,
-                    acc.TABLE_NAME,
-                    acc.COLUMN_NAME
-                FROM ALL_CONSTRAINTS ac
-                JOIN ALL_CONS_COLUMNS acc
-                    ON ac.CONSTRAINT_NAME = acc.CONSTRAINT_NAME
-                WHERE ac.OWNER = '%s'
-                AND ac.CONSTRAINT_TYPE = 'R'
-                """.formatted(owner);
+    String sql =
+            """
+            SELECT
+                a.TABLE_NAME SOURCE_TABLE,
+                c.COLUMN_NAME SOURCE_COLUMN,
+                b.TABLE_NAME TARGET_TABLE,
+                d.COLUMN_NAME TARGET_COLUMN
+            FROM ALL_CONSTRAINTS a
+            JOIN ALL_CONSTRAINTS b
+                ON a.R_CONSTRAINT_NAME = b.CONSTRAINT_NAME
+            JOIN ALL_CONS_COLUMNS c
+                ON a.CONSTRAINT_NAME = c.CONSTRAINT_NAME
+            JOIN ALL_CONS_COLUMNS d
+                ON b.CONSTRAINT_NAME = d.CONSTRAINT_NAME
+            WHERE a.CONSTRAINT_TYPE = 'R'
+            AND a.OWNER = '%s'
+            ORDER BY
+                a.TABLE_NAME,
+                c.COLUMN_NAME
+            """.formatted(owner);
 
-        return oracleQueryExecutor.execute(
-                new OracleQueryRequestDTO(sql));
+    return oracleQueryExecutor.execute(
+            new OracleQueryRequestDTO(sql));
 
-    }
+}
 
 }

@@ -1,0 +1,34 @@
+package com.creare.analytics.controller;
+
+import com.creare.analytics.service.JoinDiscoveryService;
+import com.creare.analytics.service.SchemaCacheService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.creare.analytics.schema.TableRelationshipDTO;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@RestController
+@RequiredArgsConstructor
+public class JoinController {
+
+    private final JoinDiscoveryService joinDiscoveryService;
+
+    private final SchemaCacheService schemaCacheService;
+
+    @GetMapping("/join")
+    public TableRelationshipDTO join(
+            @RequestParam String source,
+            @RequestParam String target) {
+
+        return joinDiscoveryService.findJoin(
+                source,
+                target,
+                schemaCacheService
+                        .getSchema()
+                        .getRelationships());
+
+    }
+
+}

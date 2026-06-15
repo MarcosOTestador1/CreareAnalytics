@@ -9,6 +9,8 @@ import com.creare.analytics.schema.TableRelationshipDTO;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.creare.analytics.dto.SqlJoinResponseDTO;
+
 @RestController
 @RequiredArgsConstructor
 public class JoinController {
@@ -28,6 +30,21 @@ public class JoinController {
                 schemaCacheService
                         .getSchema()
                         .getRelationships());
+
+    }
+
+    @GetMapping("/join/sql")
+    public SqlJoinResponseDTO sql(
+            @RequestParam String source,
+            @RequestParam String target) {
+
+        return joinDiscoveryService.buildSql(
+                joinDiscoveryService.findJoin(
+                        source,
+                        target,
+                        schemaCacheService
+                                .getSchema()
+                                .getRelationships()));
 
     }
 

@@ -12,5 +12,6 @@ public class HealthResponseDTO {
     private String status;
     private String application;
     private String version;
+    private boolean oracleConnected;
 
 }

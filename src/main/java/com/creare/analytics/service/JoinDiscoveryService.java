@@ -1,10 +1,18 @@
 package com.creare.analytics.service;
 
+import com.creare.analytics.dto.JoinNodeDTO;
+import com.creare.analytics.dto.JoinPathResponseDTO;
 import com.creare.analytics.dto.SqlJoinResponseDTO;
 import com.creare.analytics.schema.TableRelationshipDTO;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Queue;
+import java.util.Set;
 
 @Service
 public class JoinDiscoveryService {
@@ -20,16 +28,13 @@ public class JoinDiscoveryService {
                         relationship ->
                                 relationship
                                         .getSourceTable()
-                                        .equalsIgnoreCase(
-                                                sourceTable)
-                                &&
-                                relationship
-                                        .getTargetTable()
-                                        .equalsIgnoreCase(
-                                                targetTable))
+                                        .equalsIgnoreCase(sourceTable)
+                                        &&
+                                        relationship
+                                                .getTargetTable()
+                                                .equalsIgnoreCase(targetTable))
                 .findFirst()
-                .orElse(
-                        null);
+                .orElse(null);
 
     }
 
@@ -76,6 +81,117 @@ public class JoinDiscoveryService {
 
         return new SqlJoinResponseDTO(
                 sql);
+
+    }
+
+    public JoinPathResponseDTO findPath(
+            String sourceTable,
+            String targetTable,
+            List<TableRelationshipDTO> relationships) {
+
+        Queue<JoinNodeDTO> queue =
+                createQueue();
+
+        Set<String> visited =
+                createVisitedSet();
+
+        queue.add(
+                new JoinNodeDTO(
+                        sourceTable,
+                        null));
+
+        visited.add(
+                sourceTable);
+
+        while (!queue.isEmpty()) {
+
+            JoinNodeDTO currentNode =
+                    queue.poll();
+
+            if (currentNode
+                    .getTableName()
+                    .equalsIgnoreCase(
+                            targetTable)) {
+
+                List<String> path =
+                        buildTablePath(
+                                currentNode);
+
+                System.out.println(
+                        path);
+
+                return new JoinPathResponseDTO(
+                        path);
+
+            }
+
+            for (TableRelationshipDTO relationship : relationships) {
+
+                if (relationship
+                        .getSourceTable()
+                        .equalsIgnoreCase(
+                                currentNode.getTableName())) {
+
+                    String nextTable =
+                            relationship
+                                    .getTargetTable();
+
+                    if (!visited.contains(
+                            nextTable)) {
+
+                        visited.add(
+                                nextTable);
+
+                        queue.add(
+                                new JoinNodeDTO(
+                                        nextTable,
+                                        currentNode));
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        return new JoinPathResponseDTO(
+                new ArrayList<>());
+
+    }
+
+    private Set<String> createVisitedSet() {
+
+        return new HashSet<>();
+
+    }
+
+    private Queue<JoinNodeDTO> createQueue() {
+
+        return new LinkedList<>();
+
+    }
+
+    private List<String> buildTablePath(
+            JoinNodeDTO node) {
+
+        List<String> path =
+                new ArrayList<>();
+
+        while (node != null) {
+
+            path.add(
+                    node.getTableName());
+
+            node =
+                    node.getParent();
+
+        }
+
+        Collections.reverse(
+                path);
+
+        return path;
 
     }
 

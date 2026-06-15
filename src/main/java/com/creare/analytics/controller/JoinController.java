@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.creare.analytics.dto.SqlJoinResponseDTO;
+import com.creare.analytics.dto.JoinPathResponseDTO;
 
 @RestController
 @RequiredArgsConstructor
@@ -47,5 +48,19 @@ public class JoinController {
                                 .getRelationships()));
 
     }
+
+    @GetMapping("/join/path")
+public JoinPathResponseDTO path(
+        @RequestParam String source,
+        @RequestParam String target) {
+
+    return joinDiscoveryService.findPath(
+            source,
+            target,
+            schemaCacheService
+                    .getSchema()
+                    .getRelationships());
+
+}
 
 }

@@ -2,9 +2,13 @@ package com.creare.analytics.integration.oracle;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
-//@Service
+@Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(
+        name = "oracle.enabled",
+        havingValue = "true")
 public class OracleConnectionService {
 
     private final OracleQueryExecutor oracleQueryExecutor;

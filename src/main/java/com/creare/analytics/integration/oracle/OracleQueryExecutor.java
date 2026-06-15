@@ -2,11 +2,15 @@ package com.creare.analytics.integration.oracle;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.util.List;
 import java.util.Map;
 
-//@Service
+@Service
+@ConditionalOnProperty(
+        name = "oracle.enabled",
+        havingValue = "true")
 public class OracleQueryExecutor {
 
     private final JdbcTemplate jdbcTemplate;

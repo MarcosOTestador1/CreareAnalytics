@@ -2,9 +2,13 @@ package com.creare.analytics.integration.oracle;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 //@Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(
+        name = "oracle.enabled",
+        havingValue = "true")
 public class MetadataQueryService {
 
     private final OracleQueryExecutor oracleQueryExecutor;

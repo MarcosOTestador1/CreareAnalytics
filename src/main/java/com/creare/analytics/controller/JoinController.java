@@ -13,6 +13,7 @@ import com.creare.analytics.dto.SqlJoinResponseDTO;
 import com.creare.analytics.dto.JoinPathResponseDTO;
 
 import java.util.List;
+import com.creare.analytics.dto.SqlPathResponseDTO;
 
 @RestController
 @RequiredArgsConstructor
@@ -57,6 +58,20 @@ public JoinPathResponseDTO path(
         @RequestParam String target) {
 
     return joinDiscoveryService.findPath(
+            source,
+            target,
+            schemaCacheService
+                    .getSchema()
+                    .getRelationships());
+
+}
+
+@GetMapping("/join/sql/path")
+public SqlPathResponseDTO sqlPath(
+        @RequestParam String source,
+        @RequestParam String target) {
+
+    return joinDiscoveryService.buildSqlPath(
             source,
             target,
             schemaCacheService

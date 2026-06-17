@@ -3,6 +3,7 @@ package com.creare.analytics.service;
 import com.creare.analytics.dto.JoinNodeDTO;
 import com.creare.analytics.dto.JoinPathResponseDTO;
 import com.creare.analytics.dto.SqlJoinResponseDTO;
+import com.creare.analytics.dto.SqlPathResponseDTO;
 import com.creare.analytics.schema.TableRelationshipDTO;
 import org.springframework.stereotype.Service;
 
@@ -157,6 +158,100 @@ public class JoinDiscoveryService {
 
         return new JoinPathResponseDTO(
                 new ArrayList<>());
+
+    }
+
+    public SqlPathResponseDTO buildSqlPath(
+            String sourceTable,
+            String targetTable,
+            List<TableRelationshipDTO> relationships) {
+
+        JoinPathResponseDTO path =
+                findPath(
+                        sourceTable,
+                        targetTable,
+                        relationships);
+
+        List<String> tables =
+                path.getPath();
+
+        System.out.println(
+                tables);
+
+        List<TableRelationshipDTO> joinRelationships =
+                new ArrayList<>();
+
+        for (int i = 0; i < tables.size() - 1; i++) {
+
+            String currentTable =
+                    tables.get(i);
+
+            String nextTable =
+                    tables.get(i + 1);
+
+            TableRelationshipDTO relationship =
+                    findJoin(
+                            currentTable,
+                            nextTable,
+                            relationships);
+
+            joinRelationships.add(
+                    relationship);
+
+            System.out.println(
+                    relationship);
+
+        }
+
+        StringBuilder sql =
+                new StringBuilder();
+
+        sql.append(
+                "SELECT *\n");
+
+        TableRelationshipDTO firstRelationship =
+                joinRelationships.get(
+                        0);
+
+        sql.append(
+                "FROM ")
+                .append(
+                        firstRelationship.getSourceTable())
+                .append(
+                        "\n");
+
+        for (TableRelationshipDTO relationship : joinRelationships) {
+
+            sql.append(
+                    "JOIN ")
+                    .append(
+                            relationship.getTargetTable())
+                    .append(
+                            "\n");
+
+            sql.append(
+                    "    ON ")
+                    .append(
+                            relationship.getSourceTable())
+                    .append(
+                            ".")
+                    .append(
+                            relationship.getSourceColumn())
+                    .append(
+                            " = ")
+                    .append(
+                            relationship.getTargetTable())
+                    .append(
+                            ".")
+                    .append(
+                            relationship.getTargetColumn())
+                    .append(
+                            "\n");
+
+        }
+
+        return new SqlPathResponseDTO(
+                sql.toString());
 
     }
 

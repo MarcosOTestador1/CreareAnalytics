@@ -39,6 +39,13 @@ public class RelationshipBuilderService {
 
     }
 
+        relationships.add(
+                 new TableRelationshipDTO(
+                        "CUSTOMER_CHILD",
+                        "CUSTOMER_ID",
+                        "CUSTOMERS",
+                        "CUSTOMER_ID"));
+
     return relationships;
 
 }

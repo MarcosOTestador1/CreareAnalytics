@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.creare.analytics.dto.SqlJoinResponseDTO;
 import com.creare.analytics.dto.JoinPathResponseDTO;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 public class JoinController {
@@ -60,6 +62,15 @@ public JoinPathResponseDTO path(
             schemaCacheService
                     .getSchema()
                     .getRelationships());
+
+}
+
+   @GetMapping("/relationships")
+public List<TableRelationshipDTO> relationships() {
+
+    return schemaCacheService
+            .getSchema()
+            .getRelationships();
 
 }
 

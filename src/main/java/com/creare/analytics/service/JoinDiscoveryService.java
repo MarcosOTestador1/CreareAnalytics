@@ -171,6 +171,17 @@ public class JoinDiscoveryService {
         List<String> tables =
                 path.getPath();
 
+        List<String> aliases =
+                new ArrayList<>();
+
+        for (String table : tables) {
+
+            aliases.add(
+                    buildAlias(
+                            table));
+
+        }
+
         System.out.println(
                 tables);
 
@@ -203,7 +214,29 @@ public class JoinDiscoveryService {
                 new StringBuilder();
 
         sql.append(
-                "SELECT *\n");
+                "SELECT\n");
+
+        for (int i = 0; i < aliases.size(); i++) {
+
+            sql.append(
+                    "    ")
+                    .append(
+                            aliases.get(
+                                    i))
+                    .append(
+                            ".*");
+
+            if (i < aliases.size() - 1) {
+
+                sql.append(
+                        ",");
+
+            }
+
+            sql.append(
+                    "\n");
+
+        }
 
         TableRelationshipDTO firstRelationship =
                 joinRelationships.get(
@@ -214,7 +247,7 @@ public class JoinDiscoveryService {
                         firstRelationship.getSourceTable());
 
         sql.append(
-                "FROM ")
+                "\nFROM ")
                 .append(
                         firstRelationship.getSourceTable())
                 .append(
@@ -231,7 +264,7 @@ public class JoinDiscoveryService {
                             relationship.getTargetTable());
 
             sql.append(
-                    "JOIN ")
+                    "\nJOIN ")
                     .append(
                             relationship.getTargetTable())
                     .append(

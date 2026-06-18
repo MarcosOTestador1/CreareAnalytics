@@ -37,16 +37,30 @@ public class RelationshipBuilderService {
                         targetTable,
                         targetColumn));
 
+        relationships.add(
+                new TableRelationshipDTO(
+                        targetTable,
+                        targetColumn,
+                        sourceTable,
+                        sourceColumn));
+
     }
 
-        relationships.add(
-                 new TableRelationshipDTO(
+         relationships.add(
+                new TableRelationshipDTO(
                         "CUSTOMER_CHILD",
                         "CUSTOMER_ID",
                         "CUSTOMERS",
                         "CUSTOMER_ID"));
 
-    return relationships;
+         relationships.add(
+                new TableRelationshipDTO(
+                         "CUSTOMERS",
+                         "CUSTOMER_ID",
+                         "CUSTOMER_CHILD",
+                         "CUSTOMER_ID"));
+
+return relationships;
 
 }
 

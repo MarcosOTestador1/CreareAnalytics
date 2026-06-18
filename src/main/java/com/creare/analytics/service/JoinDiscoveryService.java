@@ -50,18 +50,14 @@ public class JoinDiscoveryService {
         }
 
         String sourceAlias =
-                relationship
-                        .getSourceTable()
-                        .substring(
-                                0,
-                                1);
+                buildAlias(
+                        relationship
+                                .getSourceTable());
 
         String targetAlias =
-                relationship
-                        .getTargetTable()
-                        .substring(
-                                0,
-                                1);
+                buildAlias(
+                        relationship
+                                .getTargetTable());
 
         String sql =
                 """
@@ -213,26 +209,46 @@ public class JoinDiscoveryService {
                 joinRelationships.get(
                         0);
 
+        String sourceAlias =
+                buildAlias(
+                        firstRelationship.getSourceTable());
+
         sql.append(
                 "FROM ")
                 .append(
                         firstRelationship.getSourceTable())
                 .append(
+                        " ")
+                .append(
+                        sourceAlias)
+                .append(
                         "\n");
 
         for (TableRelationshipDTO relationship : joinRelationships) {
+
+            String targetAlias =
+                    buildAlias(
+                            relationship.getTargetTable());
 
             sql.append(
                     "JOIN ")
                     .append(
                             relationship.getTargetTable())
                     .append(
+                            " ")
+                    .append(
+                            targetAlias)
+                    .append(
                             "\n");
+
+            String currentAlias =
+                    buildAlias(
+                            relationship.getSourceTable());
 
             sql.append(
                     "    ON ")
                     .append(
-                            relationship.getSourceTable())
+                            currentAlias)
                     .append(
                             ".")
                     .append(
@@ -240,7 +256,7 @@ public class JoinDiscoveryService {
                     .append(
                             " = ")
                     .append(
-                            relationship.getTargetTable())
+                            targetAlias)
                     .append(
                             ".")
                     .append(
@@ -252,6 +268,28 @@ public class JoinDiscoveryService {
 
         return new SqlPathResponseDTO(
                 sql.toString());
+
+    }
+
+    private String buildAlias(
+            String tableName) {
+
+        String[] words =
+                tableName.split(
+                        "_");
+
+        StringBuilder alias =
+                new StringBuilder();
+
+        for (String word : words) {
+
+            alias.append(
+                    word.charAt(
+                            0));
+
+        }
+
+        return alias.toString();
 
     }
 

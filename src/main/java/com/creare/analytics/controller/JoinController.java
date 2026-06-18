@@ -15,6 +15,9 @@ import com.creare.analytics.dto.JoinPathResponseDTO;
 import java.util.List;
 import com.creare.analytics.dto.SqlPathResponseDTO;
 
+import com.creare.analytics.dto.ExplainPathResponseDTO;
+import com.creare.analytics.dto.DiagramResponseDTO;
+
 @RestController
 @RequiredArgsConstructor
 public class JoinController {
@@ -86,6 +89,38 @@ public List<TableRelationshipDTO> relationships() {
     return schemaCacheService
             .getSchema()
             .getRelationships();
+
+}
+
+@GetMapping("/join/explain")
+public ExplainPathResponseDTO explainPath(
+
+        @RequestParam String source,
+
+        @RequestParam String target) {
+
+    return joinDiscoveryService.explainPath(
+            source,
+            target,
+            schemaCacheService
+                    .getSchema()
+                    .getRelationships());
+
+}
+
+@GetMapping("/join/diagram")
+public DiagramResponseDTO generateDiagram(
+
+        @RequestParam String source,
+
+        @RequestParam String target) {
+
+    return joinDiscoveryService.generateDiagram(
+            source,
+            target,
+            schemaCacheService
+                    .getSchema()
+                    .getRelationships());
 
 }
 
